@@ -1,6 +1,7 @@
 package db
 
 import (
+	"encoding/json"
 	"errors"
 	"sync"
 	"time"
@@ -17,6 +18,11 @@ const (
 
 type CmdType interface {
 	ValueType | any
+}
+
+type LogEntry struct {
+	Term    uint64          `json:"term"`
+	Command json.RawMessage `json:"command"`
 }
 
 // Command defines the details of the commands that will be processed by follower nodes after the leader node.
@@ -39,7 +45,6 @@ type Command[T CmdType] struct {
 type Peer struct {
 	LastSeen time.Time
 	Alive    bool
-	Role     Role
 }
 
 // a node represents an database instance.
@@ -62,6 +67,18 @@ type Node struct {
 	// prevents previous leaders from being the leading node which causes follower nodes to replicate stale information.
 	currentTerm uint64
 	votedFor    string
+	log         []LogEntry
+
+	// volatile consensus state
+	commitIndex uint64
+	lastApplied uint64
+
+	// volatile leader node state
+	nextIndex  map[string]uint64
+	matchIndex map[string]uint64
+
+	// election lifetime management
+	electionTimeout time.Time
 }
 
 // arbitrary errors for db.go
