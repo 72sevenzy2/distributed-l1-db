@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"strings"
 	"time"
 )
 
@@ -20,6 +21,10 @@ func NewNode(id, addr string, role Role, replicas []string) *Node {
 }
 
 func (n *Node) Start() error {
+	// todo: check for ":" in n.Addr
+	if !strings.Contains(n.Addr, ":") || n.Addr[0] != ':' {
+		n.Addr = ":" + n.Addr
+	}
 	l, err := net.Listen("tcp", n.Addr)
 	if err != nil {
 		return err
