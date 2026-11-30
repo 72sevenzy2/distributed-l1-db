@@ -18,6 +18,9 @@ import (
 
 func main() {
 	addr := flag.String("addr", ":9000", "< -addr :9000 >")
+	if !strings.Contains(*addr, ":") || (*addr)[0] != ':' {
+		*addr = ":" + *addr
+	}
 
 	// pre-requisites: must start a tcp server before-hand on port 9000.
 	conn, err := net.Dial("tcp", *addr) // connect with tcp server
