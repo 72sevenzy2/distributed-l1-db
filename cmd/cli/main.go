@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net"
@@ -16,8 +17,10 @@ import (
 )
 
 func main() {
+	addr := flag.String("addr", ":9000", "< -addr :9000 >")
+
 	// pre-requisites: must start a tcp server before-hand on port 9000.
-	conn, err := net.Dial("tcp", ":9000") // connect with tcp server
+	conn, err := net.Dial("tcp", *addr) // connect with tcp server
 	if err != nil {
 		panic(err)
 	}

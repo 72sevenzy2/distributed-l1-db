@@ -9,7 +9,7 @@ import (
 
 func main() {
 	s := flag.String("id", "node-#", "-id <node id>")
-	addr := flag.String("addr", "", "-addr <node port>")
+	addr := flag.String("addr", ":9000", "-addr <node port>")
 
 	replicaFlag := flag.String("replicas", "", "comma-separated replica addresses")
 	flag.Parse()
