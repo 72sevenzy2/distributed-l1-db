@@ -93,6 +93,8 @@ func (n *Node) StartElection() {
 	}
 }
 
+var InvalidResponse = errors.New("invalid response type.")
+
 func (n *Node) RequestVote(addr string, term uint64) (bool, error) {
 	conn, err := net.DialTimeout("tcp", addr, 500*time.Millisecond)
 
@@ -137,7 +139,7 @@ func (n *Node) RequestVote(addr string, term uint64) (bool, error) {
 	}
 
 	if resp.Type != "vote_response" {
-		return false, errors.New("invalid response type")
+		return false, InvalidResponse
 	}
 
 	return resp.GivenVote, nil
@@ -160,7 +162,6 @@ func (n *Node) HandleVoteRequest(msg Command[any], conn net.Conn) {
 			n.votedFor = ""
 		}
 
-		// n.votedFor == msg.NodeID allows retryable votes for candidate peer if needed.
 		// n.votedFor as fast path.
 		if n.votedFor == "" || n.votedFor == msg.NodeID { // or if current node voted for candidate.
 			n.votedFor = msg.NodeID
