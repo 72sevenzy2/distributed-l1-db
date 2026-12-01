@@ -49,7 +49,7 @@ func (n *Node) StartElection() {
 	// update currentTerm
 	n.currentTerm++
 
-	n.AssignCandidate()
+	n.NodeRole = Candidate
 
 	n.votedFor = n.ID
 
@@ -123,7 +123,7 @@ func (n *Node) RequestVote(addr string, term uint64) (bool, error) {
 		if resp.Term > n.currentTerm {
 			// if peers term is greater than current nodes term, then the peer is the one starting the Election, thus, this node should be a Follower node.
 			n.currentTerm = resp.Term
-			n.AssignFollower()
+			n.NodeRole = Follower
 			n.votedFor = ""
 		}
 
