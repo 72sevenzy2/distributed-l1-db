@@ -27,10 +27,13 @@ func (n *Node) Start() error {
 
 	defer l.Close()
 
+	if n.GetRole() == Leader {
+		go n.BootReplicas()
+	}
 	go n.Heartbeatloop()
 	go n.FailureDetectionloop()
 
-	fmt.Println("leader node listening on addr:", n.Addr)
+	fmt.Println("node listening on addr:", n.Addr)
 
 	for {
 		conn, err := l.Accept()
@@ -42,14 +45,23 @@ func (n *Node) Start() error {
 	}
 }
 
+func (n *Node) BootReplicas() error {
+	if len(n.Replicas) != 0 {
+		for _, addr := range n.Replicas {
+			Follower := NewNode(addr, addr, Follower, nil)
+
+			go Follower.Start()
+		}
+	}
+	return nil
+}
+
 // node-to-node heartbeat logic.
 func (n *Node) Heartbeatloop() {
 	t := time.NewTicker(1 * time.Second)
 	defer t.Stop()
 	for range t.C {
-		n.lock.RLock()
-		role := n.NodeRole
-		n.lock.RUnlock()
+		role := n.GetRole()
 
 		if role == Leader {
 			go n.Sendheartbeat()
