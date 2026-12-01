@@ -19,11 +19,22 @@ func (n *Node) AssignCandidate() {
 	n.NodeRole = Candidate
 }
 
-func (n *Node) AssignLeader() {
+func (n *Node) AssignLeader(term uint64) bool {
 	n.lock.Lock()
 	defer n.lock.Unlock()
 
+	// prevents obsolete nodes with outdated terms from being leader.
+	if n.currentTerm != term {
+		return false
+	}
+
+	// making sure current node is of type Candidate before promotion.
+	if n.NodeRole != Candidate {
+		return false
+	}
+
 	n.NodeRole = Leader
+	return true
 }
 
 func (n *Node) AssignFollower() {

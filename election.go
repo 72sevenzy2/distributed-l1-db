@@ -54,6 +54,10 @@ func (n *Node) StartElection() {
 	n.votedFor = n.ID
 
 	term := n.currentTerm
+
+	cluster := len(n.Replicas) + 1 // as len(n.Replicas) would include only 2 replicas, including this node, cluster will be 3.
+	// quorum represents the number of votes required for a node to be elected.
+	quorum := cluster/2 + 1 // 2 for 3 nodes.
 	n.lock.Unlock()
 
 	slog.Info("ELECTION_BEGUN", "node", n.ID, "term", term)
@@ -72,24 +76,13 @@ func (n *Node) StartElection() {
 		}
 	}
 
-	cluster := len(n.Replicas) + 1 // as len(n.Replicas) would include only 2 replicas, including this node, cluster will be 3.
-	// quorum represents the number of votes required for a node to be elected.
-	quorum := cluster/2 + 1 // 2 for 3 nodes.
-
-	// prevents obsolete nodes with outdated terms from being leader.
-	if n.currentTerm != term {
-		return
-	}
-
-	// making sure current node is of type Candidate before promotion.
-	if n.NodeRole != Candidate {
-		return
-	}
-
 	if votes >= quorum {
-		n.AssignLeader()
+		if ok := n.AssignLeader(term); !ok {
+			slog.Info("ELECTED_LEADER_ERR", "node", n.ID, "term", n.currentTerm, "votes", votes)
+		} else {
 
-		slog.Info("LEADER_ELECTED", "node", n.ID, "term", n.currentTerm, "votes", votes)
+			slog.Info("LEADER_ELECTED", "node", n.ID, "term", n.currentTerm, "votes", votes)
+		}
 	}
 }
 
